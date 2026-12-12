@@ -1,170 +1,99 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1020">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
   <title>ScamWatch</title>
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" onclick="showPage('home');return false">
-      <span class="brand-icon">🛡️</span>
-      <span>Scam<span class="accent">Watch</span></span>
-    </a>
-    <div class="user-chip">
-      <span id="userName">Memuat...</span>
-      <span id="roleBadge" class="badge">USER</span>
-    </div>
-  </header>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">S</div>
+      <div><div class="brand-name">ScamWatch</div><div class="brand-sub">Community safety network</div></div>
+      <div class="top-spacer"></div><span id="roleBadge" class="role-badge">MEMBER</span>
+    </header>
 
-  <main class="container">
-    <section id="homePage" class="page active">
-      <div class="hero">
-        <span class="eyebrow">COMMUNITY SAFETY PLATFORM</span>
-        <h1>Waspada sebelum<br><span class="accent">bertransaksi.</span></h1>
-        <p>Periksa laporan komunitas dan bantu orang lain mengenali dugaan penipuan.</p>
-        <button class="primary" onclick="showPage('search')">🔎 Cari Username</button>
-      </div>
+    <section class="welcome panel">
+      <div><div class="eyebrow">PROTECT THE COMMUNITY</div><h1>Kenali sebelum percaya.</h1>
+      <p>Cari username, periksa laporan komunitas, dan bantu pengguna lain tetap aman.</p></div>
+      <div class="welcome-orb">⌕</div>
+    </section>
 
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span>Rank kamu</span>
-          <strong id="homeRank">-</strong>
+    <section class="user-strip panel">
+      <div class="avatar" id="avatar">S</div>
+      <div class="user-meta"><strong id="userName">Preview Mode</strong><span id="userRank">Pemula</span></div>
+      <span class="online-dot"></span>
+    </section>
+
+    <nav class="tabs" aria-label="Navigasi">
+      <button class="tab active" data-view="search">Cari</button>
+      <button class="tab" data-view="report">Lapor</button>
+      <button class="tab" data-view="leaderboard">Peringkat</button>
+      <button class="tab" data-view="profile">Profil</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="view-search">
+        <div class="section-heading"><div><span class="eyebrow">COMMUNITY DATABASE</span><h2>Pencarian akun</h2></div></div>
+        <form id="searchForm" class="panel form-card">
+          <label for="searchUsername">Username Telegram</label>
+          <div class="input-row"><span>@</span><input id="searchUsername" placeholder="username" maxlength="32" autocomplete="off" required><button class="primary-btn" type="submit">Cari</button></div>
+          <small>Masukkan username tanpa perlu tanda @.</small>
+        </form>
+        <div id="searchResult" class="result-area"></div>
+        <div class="notice"><strong>Perlu diingat</strong><p>Database ini berisi laporan komunitas. Tidak adanya laporan bukan jaminan akun aman, asli, atau dapat dihubungi.</p></div>
+      </section>
+
+      <section class="view" id="view-report">
+        <div class="section-heading"><div><span class="eyebrow">HELP THE COMMUNITY</span><h2>Kirim laporan</h2></div></div>
+        <form id="reportForm" class="panel form-card">
+          <label for="reportUsername">Username yang dilaporkan</label><div class="input-row"><span>@</span><input id="reportUsername" maxlength="32" placeholder="username" required></div>
+          <label for="category">Kategori</label>
+          <select id="category" required><option value="">Pilih kategori</option><option>Penipuan transaksi</option><option>Phishing / pencurian akun</option><option>Investasi palsu</option><option>Impersonasi</option><option>Pemerasan</option><option>Spam / aktivitas mencurigakan</option><option>Lainnya</option></select>
+          <label for="description">Kronologi dan bukti kejadian</label>
+          <textarea id="description" rows="5" minlength="20" maxlength="3000" placeholder="Jelaskan kronologi secara faktual. Hindari membagikan data pribadi yang tidak relevan." required></textarea>
+          <label for="evidence">Bukti gambar (opsional, maks. 3 gambar, 5 MB per gambar)</label>
+          <input id="evidence" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <div id="fileHint" class="field-hint">JPG, PNG, atau WEBP.</div>
+          <button class="primary-btn full" type="submit">Kirim untuk ditinjau</button>
+          <p class="fine-print">Laporan akan berstatus pending sampai diperiksa Owner. Pastikan informasi benar dan tidak mengandung data pribadi pihak lain yang tidak relevan.</p>
+        </form>
+        <div class="panel form-card history-card">
+          <h3>Usulkan riwayat username</h3>
+          <p class="muted">Bantu dokumentasikan perubahan username yang pernah kamu amati. Informasi akan ditinjau sebelum ditampilkan.</p>
+          <form id="historyForm">
+            <label for="oldUsername">Username lama</label><div class="input-row"><span>@</span><input id="oldUsername" required maxlength="32" placeholder="username_lama"></div>
+            <label for="newUsername">Username saat ini</label><div class="input-row"><span>@</span><input id="newUsername" required maxlength="32" placeholder="username_baru"></div>
+            <button class="secondary-btn full" type="submit">Kirim riwayat</button>
+          </form>
         </div>
-        <div class="stat-card">
-          <span>Laporan terverifikasi</span>
-          <strong id="homeReports">0</strong>
-        </div>
-      </div>
+      </section>
 
-      <div class="section-heading">
-        <h2>Menu ScamWatch</h2>
-      </div>
-      <div class="menu-grid">
-        <button class="menu-card" onclick="showPage('search')">
-          <span>🔎</span><b>Pencarian</b><small>Cek username Telegram</small>
-        </button>
-        <button class="menu-card" onclick="showPage('report')">
-          <span>📝</span><b>Kirim Laporan</b><small>Laporkan dugaan penipuan</small>
-        </button>
-        <button class="menu-card" onclick="showPage('leaderboard')">
-          <span>🏆</span><b>Leaderboard</b><small>Kontributor komunitas</small>
-        </button>
-        <button class="menu-card" onclick="showPage('profile')">
-          <span>👤</span><b>Profil</b><small>Statistik kontribusimu</small>
-        </button>
-        <button class="menu-card" onclick="showPage('guide')">
-          <span>📖</span><b>Panduan</b><small>Cara menggunakan ScamWatch</small>
-        </button>
-        <button id="adminMenu" class="menu-card hidden" onclick="showPage('admin')">
-          <span>⚙️</span><b>Panel Owner</b><small>Kelola laporan komunitas</small>
-        </button>
-      </div>
-    </section>
+      <section class="view" id="view-leaderboard">
+        <div class="section-heading"><div><span class="eyebrow">TOP CONTRIBUTORS</span><h2>Papan peringkat</h2></div></div>
+        <div class="segmented"><button class="selected" data-period="all">Sepanjang waktu</button><button data-period="monthly">Bulan ini</button></div>
+        <div id="leaderboardResult" class="result-area"></div>
+        <div class="panel rank-guide"><h3>Tingkatan kontributor</h3><div>Pemula <b>0</b></div><div>Penjelajah <b>5 laporan</b></div><div>Penyelidik <b>15 laporan</b></div><div>Ahli <b>30 laporan</b></div><div>Elite <b>60 laporan</b></div><div>Master <b>100 laporan</b></div></div>
+      </section>
 
-    <section id="searchPage" class="page">
-      <button class="back" onclick="showPage('home')">← Kembali</button>
-      <h1>Cari Username</h1>
-      <p class="muted">Masukkan username Telegram tanpa atau dengan @.</p>
-      <form id="searchForm" class="panel">
-        <input id="searchInput" placeholder="@username" maxlength="33" required>
-        <button class="primary" type="submit">Cari Sekarang</button>
-      </form>
-      <div id="searchResult"></div>
-    </section>
+      <section class="view" id="view-profile">
+        <div class="section-heading"><div><span class="eyebrow">YOUR CONTRIBUTION</span><h2>Profil saya</h2></div></div>
+        <div id="profileResult" class="result-area"></div>
+      </section>
 
-    <section id="reportPage" class="page">
-      <button class="back" onclick="showPage('home')">← Kembali</button>
-      <h1>Kirim Laporan</h1>
-      <p class="muted">Laporan akan diperiksa Owner sebelum ditampilkan.</p>
-      <form id="reportForm" class="panel form-stack">
-        <label>Username Telegram target</label>
-        <input id="reportUsername" placeholder="@username" maxlength="33" required>
-
-        <label>Kategori laporan</label>
-        <select id="reportCategory" required>
-          <option value="">Pilih kategori</option>
-          <option>Penipuan</option>
-          <option>Phishing</option>
-          <option>Investasi</option>
-          <option>Jual Beli</option>
-          <option>Impersonasi</option>
-          <option>Lainnya</option>
-        </select>
-
-        <label>Deskripsi kejadian</label>
-        <textarea id="reportDescription" minlength="20" maxlength="3000"
-          placeholder="Ceritakan kronologi, waktu kejadian, dan informasi yang relevan..."
-          required></textarea>
-
-        <label>Bukti gambar (opsional, maksimal 5 MB)</label>
-        <input id="reportEvidence" type="file" accept="image/jpeg,image/png,image/webp">
-        <small class="muted">Jangan unggah data pribadi yang tidak relevan.</small>
-
-        <button class="primary" type="submit">Kirim Laporan</button>
-      </form>
-      <div id="reportMessage"></div>
-    </section>
-
-    <section id="leaderboardPage" class="page">
-      <button class="back" onclick="showPage('home')">← Kembali</button>
-      <h1>Leaderboard</h1>
-      <p class="muted">Kontributor berdasarkan laporan yang telah diverifikasi.</p>
-      <div class="tabs">
-        <button id="allTimeTab" class="tab active" onclick="loadLeaderboard('all')">Sepanjang Waktu</button>
-        <button id="monthlyTab" class="tab" onclick="loadLeaderboard('month')">Bulan Ini</button>
-      </div>
-      <div id="leaderboardResult" class="panel">Memuat leaderboard...</div>
-    </section>
-
-    <section id="profilePage" class="page">
-      <button class="back" onclick="showPage('home')">← Kembali</button>
-      <h1>Profil Saya</h1>
-      <div id="profileResult" class="panel">Memuat profil...</div>
-    </section>
-
-    <section id="guidePage" class="page">
-      <button class="back" onclick="showPage('home')">← Kembali</button>
-      <h1>Panduan ScamWatch</h1>
-      <div class="panel guide">
-        <h3>🔎 Pencarian</h3>
-        <p>Cari username Telegram untuk melihat apakah ada laporan komunitas yang telah diverifikasi.</p>
-        <h3>📝 Laporan</h3>
-        <p>Kirim kronologi yang faktual dan bukti yang relevan. Laporan baru berstatus menunggu pemeriksaan.</p>
-        <h3>🏆 Rank</h3>
-        <p>Rank dihitung berdasarkan jumlah laporan yang telah diverifikasi, bukan jumlah laporan yang dikirim.</p>
-        <h3>⚠️ Penting</h3>
-        <p>Tidak adanya laporan bukan jaminan akun aman. Hasil laporan komunitas bukan putusan hukum. Periksa bukti dan lakukan verifikasi mandiri sebelum transaksi.</p>
-      </div>
-    </section>
-
-    <section id="adminPage" class="page">
-      <button class="back" onclick="showPage('home')">← Kembali</button>
-      <h1>Panel Owner</h1>
-      <p class="muted">Akses khusus Owner.</p>
-      <div id="adminStats" class="stats-grid"></div>
-      <div class="section-heading">
-        <h2>Laporan menunggu pemeriksaan</h2>
-        <button class="small-button" onclick="loadAdmin()">Refresh</button>
-      </div>
-      <div id="adminReports"></div>
-    </section>
-
-    <div id="globalMessage" class="message hidden"></div>
-  </main>
-
-  <nav class="bottom-nav">
-    <button onclick="showPage('home')"><span>⌂</span>Home</button>
-    <button onclick="showPage('search')"><span>⌕</span>Cari</button>
-    <button onclick="showPage('report')"><span>＋</span>Lapor</button>
-    <button onclick="showPage('profile')"><span>◉</span>Profil</button>
-  </nav>
-
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./app.js?v=4"></script>
+      <section class="view" id="view-admin">
+        <div class="section-heading"><div><span class="eyebrow">RESTRICTED ACCESS</span><h2>Owner panel</h2></div></div>
+        <div id="adminSummary" class="result-area"></div>
+        <div class="admin-tabs"><button class="selected" data-admin-tab="reports">Laporan</button><button data-admin-tab="history">Riwayat username</button></div>
+        <div id="adminQueue" class="result-area"></div>
+      </section>
+    </main>
+    <footer>ScamWatch <span>•</span> Verifikasi komunitas, bukan penetapan hukum.</footer>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
 </body>
 </html>
