@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1220">
+
+  <title>ScamWatch</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  </head>
+
+<body>
+
+  <main class="app">
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">S</div>
+        <div>
+          <h2>SCAMWATCH</h2>
+          <small>COMMUNITY SECURITY</small>
+        </div>
+      </div>
+
+      <span class="status">● ONLINE</span>
+    </header>
+
+    <section class="hero">
+      <span class="eyebrow">COMMUNITY PROTECTION</span>
+      <h1>Stay Safe.<br><span>Stay Aware.</span></h1>
+      <p>
+        Search suspicious Telegram accounts
+        and help protect the community.
+      </p>
+    </section>
+
+    <section class="search-section">
+      <label>SEARCH TELEGRAM USERNAME</label>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="@username"
+          autocomplete="off"
+        >
+
+        <button id="searchButton">SEARCH</button>
+      </div>
+
+      <div id="searchResult" aria-live="polite"></div>
+    </section>
+
+    <section class="quick-actions">
+      <h3>Quick Access</h3>
+
+      <div class="action-grid">
+
+        <button class="action-card" id="reportButton">
+          <span>⚠️</span>
+          <strong>Submit Report</strong>
+          <small>Report suspicious accounts</small>
+        </button>
+
+        <button class="action-card" id="leaderboardButton">
+          <span>🏆</span>
+          <strong>Leaderboard</strong>
+          <small>Top contributors</small>
+        </button>
+
+        <button class="action-card" id="profileButton">
+          <span>👤</span>
+          <strong>My Profile</strong>
+          <small>Your contribution</small>
+        </button>
+
+        <button class="action-card" id="guideButton">
+          <span>🛡️</span>
+          <strong>Safety Guide</strong>
+          <small>How ScamWatch works</small>
+        </button>
+
+      </div>
+    </section>
+
+    <section class="account-section">
+      <h3>Your Account</h3>
+
+      <div class="account-card">
+        <div class="avatar" id="avatar">?</div>
+
+        <div class="account-info">
+          <strong id="userName">Connecting...</strong>
+          <small id="userRank">Checking account...</small>
+        </div>
+
+        <span id="accountRole">USER</span>
+      </div>
+
+      <button id="adminButton" class="admin-button" hidden>
+        ⚙️ OWNER ADMIN PANEL
+      </button>
+    </section>
+
+    <footer>
+      SCAMWATCH © 2026
+      <small>Community-powered scam awareness</small>
+    </footer>
+
+  </main>
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="app.js"></script>
+  
+</body>
+</html>
