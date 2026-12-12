@@ -65,17 +65,17 @@ async function initializeApp() {
     renderUser(data);
 
   } catch (error) {
-    console.error("Connection failed:", error);
+  console.error("Connection failed:", error);
 
-    document.getElementById("userName").textContent =
-      "Connection failed";
+  document.getElementById("userName").textContent =
+    "Connection failed";
 
-    document.getElementById("userRank").textContent =
-      "Please try again later";
+  document.getElementById("userRank").textContent =
+    error.message || "Unknown error";
 
-    document.getElementById("accountRole").textContent =
-      "OFFLINE";
-  }
+  document.getElementById("accountRole").textContent =
+    "OFFLINE";
+}
 }
 
 
