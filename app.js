@@ -1,363 +1,483 @@
 
+/* =========================================
+   SCAMWATCH FRONTEND
+========================================= */
+
 const SUPABASE_URL = "https://ngrjmtzzmqzaonheaiax.supabase.co";
 const SUPABASE_KEY = "sb_publishable_l5adz0cAypLasfNSCSzBgw_DpJrDDjo";
+const API_URL = `${SUPABASE_URL}/functions/v1/scamwatch-api`;
 
-const tg = window.Telegram?.WebApp;
+const tg = window.TeleGRAM?.WebApp || window.Telegram?.WebApp;
+const initData = tg?.initData || "";
 
-let supabaseClient = null;
 let currentUser = null;
-let currentRole = "guest";
+let currentRole = "user";
+let currentProfile = null;
+let currentLeaderboardPeriod = "all";
 
-// =====================================
-// INITIALIZE APP
-// =====================================
-
-async function initializeApp() {
-  const initData = tg?.initData;
-
-  if (!initData) {
-    document.getElementById("userName").textContent =
-      "Preview Mode";
-
-    document.getElementById("userRank").textContent =
-      "Open through Telegram to connect";
-
-    document.getElementById("accountRole").textContent =
-      "PREVIEW";
-
-    document.getElementById("avatar").textContent = "S";
-
-    console.log("ScamWatch Preview Mode aktif.");
-    return;
-  }
-
+if (tg) {
   tg.ready();
   tg.expand();
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function showMessage(message, isError = false) {
+  const box = document.getElementById("globalMessage");
+  box.textContent = message;
+  box.classList.remove("hidden");
+  box.style.borderLeft = `3px solid ${isError ? "#ff7272" : "#55d6be"}`;
+
+  window.setTimeout(() => box.classList.add("hidden"), 5000);
+}
+
+async function api(action, extra = {}) {
+  if (!initData) {
+    throw new Error("Buka ScamWatch melalui Telegram untuk menggunakan fitur ini.");
+  }
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    },
+    body: JSON.stringify({
+      action,
+      initData,
+      ...extra
+    })
+  });
+
+  let result;
 
   try {
-    document.getElementById("userName").textContent =
-      "Connecting...";
+    result = await response.json();
+  } catch {
+    throw new Error("Server memberikan respons yang tidak valid.");
+  }
 
-    document.getElementById("userRank").textContent =
-      "Checking account...";
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || "Permintaan gagal.");
+  }
 
-    if (!window.supabase?.createClient) {
-      throw new Error("Supabase library gagal dimuat.");
-    }
+  return result.data;
+}
 
-    supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+function setButtonLoading(button, loading, text = "Memproses...") {
+  if (!button) return;
 
-    const { data, error } =
-      await supabaseClient.functions.invoke(
-        "scamwatch-api",
-        {
-          body: {
-            action: "me",
-            initData
-          }
-        }
-      );
+  if (loading) {
+    button.dataset.originalText = button.textContent;
+    button.textContent = text;
+    button.disabled = true;
+  } else {
+    button.textContent = button.dataset.originalText || "Kirim";
+    button.disabled = false;
+  }
+}
 
-    if (error) throw error;
+/* =========================================
+   NAVIGATION
+========================================= */
 
-    if (!data?.success) {
-      throw new Error(
-        data?.message || "Authentication failed"
-      );
-    }
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const page = document.getElementById(`${name}Page`);
+  if (!page) return;
+
+  page.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (name === "profile") loadProfile();
+  if (name === "leaderboard") loadLeaderboard(currentLeaderboardPeriod);
+  if (name === "admin") loadAdmin();
+}
+
+window.showPage = showPage;
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+async function initializeApp() {
+  if (!initData) {
+    document.getElementById("userName").textContent = "Preview Mode";
+    document.getElementById("roleBadge").textContent = "PREVIEW";
+    showMessage("Preview browser tidak memiliki sesi Telegram. Buka Mini App dari bot untuk masuk.");
+    return;
+  }
+
+  try {
+    const data = await api("me");
 
     currentUser = data.user;
-    currentRole = data.role;
+    currentRole = data.role || "user";
+    currentProfile = data.profile || {};
 
-    renderUser(data);
+    const displayName =
+      currentUser.first_name ||
+      currentUser.telegram_username ||
+      "Pengguna";
 
-  } catch (error) {
-    console.error("Connection failed:", error);
+    document.getElementById("userName").textContent = displayName;
+    document.getElementById("roleBadge").textContent =
+      currentRole === "owner" ? "OWNER" : "USER";
 
-    document.getElementById("userName").textContent =
-      "Connection failed";
-
-    document.getElementById("userRank").textContent =
-      error.message || "Unknown error";
-
-    document.getElementById("accountRole").textContent =
-      "OFFLINE";
-  }
-}
-
-// =====================================
-// RENDER USER
-// =====================================
-
-function renderUser(data) {
-  const user = data.user;
-
-  const name = [
-    user.first_name,
-    user.last_name
-  ].filter(Boolean).join(" ") || "Telegram User";
-
-  document.getElementById("userName").textContent = name;
-
-  document.getElementById("userRank").textContent =
-    "Rank: Pemula";
-
-  document.getElementById("accountRole").textContent =
-    data.role.toUpperCase();
-
-  document.getElementById("avatar").textContent =
-    name.charAt(0).toUpperCase();
-
-  if (data.role === "owner") {
-    document.getElementById("adminButton").hidden = false;
-  }
-}
-
-// =====================================
-// SEARCH
-// =====================================
-
-async function searchUsername() {
-  const input = document.getElementById("searchInput");
-  const resultBox = document.getElementById("searchResult");
-  const button = document.getElementById("searchButton");
-
-  const username = input.value.trim().replace(/^@/, "");
-
-  resultBox.replaceChildren();
-
-  if (!username) {
-    resultBox.textContent =
-      "Masukkan username Telegram dahulu.";
-    return;
-  }
-
-  if (!/^[a-zA-Z0-9_]{5,32}$/.test(username)) {
-    resultBox.textContent =
-      "Format username tidak valid.";
-    return;
-  }
-
-  if (!supabaseClient || !tg?.initData) {
-    resultBox.textContent =
-      "Buka ScamWatch melalui Telegram untuk menggunakan Search.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "SEARCHING...";
-
-  resultBox.textContent = "Sedang mencari database ScamWatch...";
-
-  try {
-    const { data, error } =
-      await supabaseClient.functions.invoke(
-        "scamwatch-api",
-        {
-          body: {
-            action: "search",
-            username,
-            initData: tg.initData
-          }
-        }
-      );
-
-    if (error) throw error;
-
-    if (!data?.success) {
-      throw new Error(
-        data?.message || "Search gagal."
-      );
+    if (currentRole === "owner") {
+      document.getElementById("adminMenu").classList.remove("hidden");
     }
 
-    resultBox.replaceChildren();
+    updateHomeStats();
+  } catch (error) {
+    showMessage(error.message, true);
+    document.getElementById("userName").textContent = "Gagal masuk";
+  }
+}
 
-    const result = data.result;
+function updateHomeStats() {
+  const profile = currentProfile || {};
 
-    if (!result.found) {
-      resultBox.textContent =
-        result.message || "Username belum ditemukan.";
+  document.getElementById("homeRank").textContent =
+    profile.rank || "Pemula";
+
+  document.getElementById("homeReports").textContent =
+    profile.verified_reports ?? 0;
+}
+
+/* =========================================
+   SEARCH
+========================================= */
+
+document.getElementById("searchForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = event.submitter;
+  const username = document.getElementById("searchInput").value.trim();
+  const resultBox = document.getElementById("searchResult");
+
+  resultBox.innerHTML = `<div class="panel">Sedang mencari...</div>`;
+  setButtonLoading(button, true, "Mencari...");
+
+  try {
+    const data = await api("search", { username });
+
+    const target = data.target || {};
+    const reports = data.reports || [];
+    const history = data.username_history || [];
+
+    let html = `
+      <div class="result-card">
+        <span class="status ${data.status === "reported" ? "bad" : "good"}">
+          ${data.status === "reported" ? "REPORTED" : "NO REPORTS FOUND"}
+        </span>
+        <h3>@${escapeHTML(target.current_username || username.replace(/^@/, ""))}</h3>
+        <div class="result-meta">
+          <span>Telegram ID: ${escapeHTML(target.telegram_id || "Belum tersedia")}</span>
+          <span>Laporan terverifikasi: ${data.report_count ?? 0}</span>
+        </div>
+        <p>${escapeHTML(target.display_name || "Nama tampilan belum tersedia")}</p>
+      </div>
+    `;
+
+    if (reports.length) {
+      html += `<h3>Laporan terverifikasi</h3>`;
+
+      html += reports.map(report => `
+        <div class="result-card">
+          <span class="status bad">TERVERIFIKASI</span>
+          <h3>${escapeHTML(report.category)}</h3>
+          <p>${escapeHTML(report.description)}</p>
+          <div class="result-meta">
+            <span>${escapeHTML(report.created_at ? new Date(report.created_at).toLocaleDateString("id-ID") : "-")}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    if (history.length) {
+      html += `<h3>Riwayat username tercatat</h3>`;
+
+      html += history.map(item => `
+        <div class="result-card">
+          <p>@${escapeHTML(item.old_username || "-")} → @${escapeHTML(item.new_username || "-")}</p>
+          <small class="muted">
+            ${escapeHTML(item.observed_at ? new Date(item.observed_at).toLocaleDateString("id-ID") : "")}
+          </small>
+        </div>
+      `).join("");
+    }
+
+    html += `
+      <div class="disclaimer">
+        ${escapeHTML(data.disclaimer || "Data berasal dari laporan komunitas. Tidak adanya laporan bukan jaminan akun aman.")}
+        Pencarian username tidak membuktikan bahwa akun tersebut aktif atau dimiliki oleh orang tertentu.
+      </div>
+    `;
+
+    resultBox.innerHTML = html;
+  } catch (error) {
+    resultBox.innerHTML = `
+      <div class="result-card">
+        <span class="status bad">PENCARIAN GAGAL</span>
+        <p>${escapeHTML(error.message)}</p>
+      </div>
+    `;
+  } finally {
+    setButtonLoading(button, false);
+  }
+});
+
+/* =========================================
+   REPORT SUBMISSION
+========================================= */
+
+function fileToDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Gagal membaca file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById("reportForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = form.querySelector("button[type='submit']");
+  const message = document.getElementById("reportMessage");
+  const file = document.getElementById("reportEvidence").files[0];
+
+  if (file && file.size > 5 * 1024 * 1024) {
+    message.textContent = "Ukuran bukti maksimal 5 MB.";
+    return;
+  }
+
+  setButtonLoading(button, true, "Mengirim laporan...");
+  message.textContent = "";
+
+  try {
+    let evidenceBase64 = null;
+
+    if (file) {
+      evidenceBase64 = await fileToDataURL(file);
+    }
+
+    const result = await api("submit_report", {
+      username: document.getElementById("reportUsername").value,
+      category: document.getElementById("reportCategory").value,
+      description: document.getElementById("reportDescription").value,
+      evidence_base64: evidenceBase64,
+      evidence_mime: file?.type || null
+    });
+
+    message.innerHTML = `
+      <div class="result-card">
+        <span class="status good">BERHASIL DIKIRIM</span>
+        <p>${escapeHTML(result.message)}</p>
+        ${result.evidence_warning
+          ? `<p class="muted">Catatan bukti: ${escapeHTML(result.evidence_warning)}</p>`
+          : ""}
+      </div>
+    `;
+
+    form.reset();
+  } catch (error) {
+    message.innerHTML = `
+      <div class="result-card">
+        <span class="status bad">GAGAL</span>
+        <p>${escapeHTML(error.message)}</p>
+      </div>
+    `;
+  } finally {
+    setButtonLoading(button, false);
+  }
+});
+
+/* =========================================
+   LEADERBOARD
+========================================= */
+
+async function loadLeaderboard(period = "all") {
+  currentLeaderboardPeriod = period;
+
+  document.getElementById("allTimeTab").classList.toggle("active", period === "all");
+  document.getElementById("monthlyTab").classList.toggle("active", period === "month");
+
+  const box = document.getElementById("leaderboardResult");
+  box.textContent = "Memuat leaderboard...";
+
+  try {
+    const data = await api("leaderboard", { period });
+
+    if (!data.length) {
+      box.textContent = "Belum ada laporan terverifikasi pada periode ini.";
       return;
     }
 
-    renderSearchResult(resultBox, result);
-
+    box.innerHTML = data.map(item => `
+      <div class="result-card">
+        <div class="result-meta">
+          <strong>#${escapeHTML(item.rank_position)}</strong>
+          <span>${escapeHTML(item.rank_name)}</span>
+        </div>
+        <h3>${escapeHTML(item.first_name || item.telegram_username || "Pengguna")}</h3>
+        <p>@${escapeHTML(item.telegram_username || "-")}</p>
+        <strong>${escapeHTML(item.verified_reports)} laporan terverifikasi</strong>
+      </div>
+    `).join("");
   } catch (error) {
-    console.error("Search error:", error);
-
-    resultBox.textContent =
-      error.message || "Terjadi kesalahan saat mencari.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "SEARCH";
+    box.textContent = error.message;
   }
 }
 
-// =====================================
-// SAFE SEARCH RESULT RENDERING
-// =====================================
+window.loadLeaderboard = loadLeaderboard;
 
-function addText(parent, tag, text, className = "") {
-  const element = document.createElement(tag);
+/* =========================================
+   PROFILE
+========================================= */
 
-  element.textContent = text ?? "";
+async function loadProfile() {
+  const box = document.getElementById("profileResult");
+  box.textContent = "Memuat profil...";
 
-  if (className) {
-    element.className = className;
+  try {
+    const data = await api("profile");
+    const user = data.user || {};
+    const profile = data.profile || {};
+
+    currentProfile = profile;
+    updateHomeStats();
+
+    box.innerHTML = `
+      <h2>${escapeHTML(user.first_name || "Pengguna")}</h2>
+      <p>@${escapeHTML(user.telegram_username || "tanpa_username")}</p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Laporan terverifikasi</span>
+          <strong>${escapeHTML(profile.verified_reports ?? 0)}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Rank</span>
+          <strong>${escapeHTML(profile.rank || "Pemula")}</strong>
+        </div>
+      </div>
+      <p class="muted">Rank hanya dihitung dari laporan yang telah diverifikasi Owner.</p>
+    `;
+  } catch (error) {
+    box.textContent = error.message;
   }
-
-  parent.appendChild(element);
-
-  return element;
 }
 
-function renderSearchResult(container, result) {
-  const target = result.target;
+/* =========================================
+   OWNER PANEL
+========================================= */
 
-  const card = document.createElement("div");
-  card.className = "search-card";
+async function loadAdmin() {
+  const statsBox = document.getElementById("adminStats");
+  const reportsBox = document.getElementById("adminReports");
 
-  addText(
-    card,
-    "h3",
-    "@" + target.username,
-    "search-title"
-  );
-
-  if (target.display_name) {
-    addText(card, "p", target.display_name);
+  if (currentRole !== "owner") {
+    statsBox.textContent = "";
+    reportsBox.textContent = "Akses ditolak.";
+    return;
   }
 
-  addText(
-    card,
-    "p",
-    "Telegram ID: " +
-      (target.telegram_id ?? "Belum tersedia")
-  );
+  statsBox.textContent = "Memuat statistik...";
+  reportsBox.textContent = "Memuat laporan...";
 
-  addText(
-    card,
-    "p",
-    "Status identitas: " +
-      (target.identity_status ?? "Belum ditentukan")
-  );
+  try {
+    const [stats, reports] = await Promise.all([
+      api("admin_dashboard"),
+      api("admin_reports")
+    ]);
 
-  addText(
-    card,
-    "p",
-    "Laporan terverifikasi: " +
-      result.verified_report_count
-  );
+    statsBox.innerHTML = `
+      <div class="stat-card">
+        <span>Menunggu</span>
+        <strong>${escapeHTML(stats.pending_reports)}</strong>
+      </div>
+      <div class="stat-card">
+        <span>Terverifikasi</span>
+        <strong>${escapeHTML(stats.verified_reports)}</strong>
+      </div>
+      <div class="stat-card">
+        <span>Ditolak</span>
+        <strong>${escapeHTML(stats.rejected_reports)}</strong>
+      </div>
+      <div class="stat-card">
+        <span>Total target</span>
+        <strong>${escapeHTML(stats.total_targets)}</strong>
+      </div>
+    `;
 
-  const divider = document.createElement("hr");
-  card.appendChild(divider);
-
-  addText(
-    card,
-    "h4",
-    "Verified Community Reports"
-  );
-
-  if (!result.reports.length) {
-    addText(
-      card,
-      "p",
-      "Belum ada laporan terverifikasi."
-    );
-  }
-
-  result.reports.forEach((report, index) => {
-    const reportCard = document.createElement("div");
-    reportCard.className = "report-result";
-
-    addText(
-      reportCard,
-      "h4",
-      "Laporan #" + (index + 1)
-    );
-
-    addText(
-      reportCard,
-      "p",
-      "Kategori: " + (report.category || "Lainnya")
-    );
-
-    addText(
-      reportCard,
-      "p",
-      report.description || "Tidak ada deskripsi."
-    );
-
-    addText(
-      reportCard,
-      "small",
-      report.reviewed_at
-        ? "Diverifikasi: " +
-          new Date(report.reviewed_at).toLocaleDateString("id-ID")
-        : "Tanggal verifikasi tidak tersedia."
-    );
-
-    card.appendChild(reportCard);
-  });
-
-  addText(
-    card,
-    "small",
-    "Informasi ini berasal dari laporan komunitas yang telah diverifikasi moderator. Status laporan bukan penetapan bersalah."
-  );
-
-  container.appendChild(card);
-}
-
-// =====================================
-// SEARCH EVENTS
-// =====================================
-
-document.getElementById("searchButton").addEventListener(
-  "click",
-  searchUsername
-);
-
-document.getElementById("searchInput").addEventListener(
-  "keydown",
-  (event) => {
-    if (event.key === "Enter") {
-      searchUsername();
+    if (!reports.length) {
+      reportsBox.innerHTML = `<div class="panel">Tidak ada laporan yang menunggu pemeriksaan.</div>`;
+      return;
     }
+
+    reportsBox.innerHTML = reports.map(report => `
+      <div class="result-card">
+        <span class="status">MENUNGGU</span>
+        <h3>@${escapeHTML(report.target?.current_username || "target tidak tersedia")}</h3>
+        <div class="result-meta">
+          <span>${escapeHTML(report.category)}</span>
+          <span>Pelapor: ${escapeHTML(report.reporter?.first_name || report.reporter?.telegram_username || "Pengguna")}</span>
+        </div>
+        <p>${escapeHTML(report.description)}</p>
+        <p class="muted">
+          Bukti terlampir: ${(report.evidence || []).length}
+        </p>
+        ${(report.evidence || []).length
+          ? `<p class="muted">Bukti tersimpan privat. Pratinjau bukti belum tersedia di panel ini.</p>`
+          : ""}
+        <div class="action-row">
+          <button class="approve" onclick="reviewReport('${escapeHTML(report.id)}','verified')">Verifikasi</button>
+          <button class="reject" onclick="reviewReport('${escapeHTML(report.id)}','rejected')">Tolak</button>
+        </div>
+      </div>
+    `).join("");
+  } catch (error) {
+    statsBox.textContent = error.message;
+    reportsBox.textContent = error.message;
   }
-);
+}
 
-// =====================================
-// OTHER FEATURES - NEXT DEVELOPMENT
-// =====================================
+async function reviewReport(reportId, decision) {
+  const actionText = decision === "verified" ? "memverifikasi" : "menolak";
 
-document.getElementById("reportButton").onclick = () => {
-  alert("Report System akan segera dibuat.");
-};
+  if (!confirm(`Yakin ingin ${actionText} laporan ini?`)) return;
 
-document.getElementById("leaderboardButton").onclick = () => {
-  alert("Leaderboard akan segera dibuat.");
-};
+  try {
+    const result = await api("review_report", {
+      report_id: reportId,
+      decision
+    });
 
-document.getElementById("profileButton").onclick = () => {
-  alert("User Profile akan segera dibuat.");
-};
+    showMessage(result.message || "Moderasi berhasil.");
+    await loadAdmin();
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+}
 
-document.getElementById("guideButton").onclick = () => {
-  alert("Safety Guide akan segera dibuat.");
-};
+window.reviewReport = reviewReport;
+window.loadAdmin = loadAdmin;
 
-document.getElementById("adminButton").onclick = () => {
-  if (currentRole !== "owner") return;
-
-  alert("Owner Admin Panel akan segera dibuat.");
-};
-
-// =====================================
-// START
-// =====================================
+/* =========================================
+   START
+========================================= */
 
 initializeApp();
