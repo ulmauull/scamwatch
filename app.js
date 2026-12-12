@@ -69,7 +69,7 @@ async function api(action, extra = {}) {
     throw new Error(result.error || "Permintaan gagal.");
   }
 
-  return result.data;
+  return result.data ?? result;
 }
 
 function setButtonLoading(button, loading, text = "Memproses...") {
