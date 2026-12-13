@@ -43,6 +43,18 @@
           <div class="input-row"><span>@</span><input id="searchUsername" placeholder="username" maxlength="32" autocomplete="off" required><button class="primary-btn" type="submit">Cari</button></div>
           <small>Masukkan username tanpa perlu tanda @.</small>
         </form>
+        <section class="recent-section" aria-labelledby="recentReportsTitle">
+          <div class="recent-heading">
+            <div><span class="eyebrow">LATEST COMMUNITY REPORTS</span><h3 id="recentReportsTitle">Laporan terbaru</h3></div>
+            <span class="recent-live"><i></i> LIVE FEED</span>
+          </div>
+          <p class="muted recent-caption">Cuma laporan yang sudah diverifikasi Owner yang ditampilkan.</p>
+          <div id="recentReports" class="result-area">
+            <div class="empty">Memuat laporan terbaru...</div>
+          </div>
+          <div id="recentReportsSentinel" class="feed-sentinel" aria-hidden="true"></div>
+          <button id="loadMoreReports" class="secondary-btn full" type="button" hidden>Muat laporan lainnya</button>
+        </section>
         <div id="searchResult" class="result-area"></div>
         <div class="notice"><strong>Perlu diingat</strong><p>Database ini berisi laporan komunitas. Tidak adanya laporan bukan jaminan akun aman, asli, atau dapat dihubungi.</p></div>
       </section>
