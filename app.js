@@ -177,7 +177,7 @@
           type="button"
           data-recent-username="${esc(name)}"
         >
-          Buka chat <span>→</span>
+          Lihat profil <span>→</span>
         </button>
       </article>
     `;
