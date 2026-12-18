@@ -334,6 +334,16 @@
   // SEARCH
   // =====================================
 
+  const searchInput = $("searchUsername");
+  const recentSection = document.querySelector(".recent-section");
+
+  // Hide the feed while a username is being entered; restore it when cleared.
+  searchInput.addEventListener("input", () => {
+    if (recentSection) {
+      recentSection.style.display = searchInput.value.trim() ? "none" : "";
+    }
+  });
+
   $("searchForm").addEventListener("submit", async (event) => {
     event.preventDefault();
 
