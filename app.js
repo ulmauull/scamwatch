@@ -177,7 +177,7 @@
           type="button"
           data-recent-username="${esc(name)}"
         >
-          Cek username <span>→</span>
+          Buka chat <span>→</span>
         </button>
       </article>
     `;
@@ -289,13 +289,19 @@
 
     if (!button) return;
 
-    $("searchUsername").value = button.dataset.recentUsername;
-    $("searchForm").requestSubmit();
+    const target = button.dataset.recentUsername;
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    if (!target || target === "unknown") {
+      return toast("Username tidak tersedia untuk akun ini.");
+    }
+
+    const link = `https://t.me/${target}`;
+
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(link);
+    } else {
+      window.open(link, "_blank", "noopener");
+    }
   });
 
   if ("IntersectionObserver" in window) {
