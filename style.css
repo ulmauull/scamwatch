@@ -4,3 +4,12 @@
 
 /* Recent verified reports feed */
 .recent-section{margin:20px 0 18px}.recent-heading{display:flex;align-items:end;justify-content:space-between;gap:12px}.recent-heading h3{font:800 19px Manrope;margin:5px 0 0}.recent-caption{margin:7px 0 12px}.recent-live{display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:1px;color:var(--green);border:1px solid #285746;background:#10291f;padding:6px 9px;border-radius:30px;white-space:nowrap}.recent-live i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}.recent-report-card{padding:15px 16px;border:1px solid var(--line);background:linear-gradient(145deg,#142237,#101a29);border-radius:15px}.recent-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.recent-username{font:800 14px Manrope;overflow-wrap:anywhere}.recent-meta{display:flex;justify-content:space-between;gap:10px;margin-top:9px;color:var(--muted);font-size:10px}.recent-description{font-size:12px;line-height:1.6;color:#c6d2e2;white-space:pre-wrap;overflow-wrap:anywhere;margin:11px 0}.recent-check-btn{border:0;background:transparent;color:var(--cyan);font:800 11px 'DM Sans';padding:4px 0;cursor:pointer}.recent-check-btn span{font-size:15px;margin-left:4px}.feed-sentinel{height:2px}.recent-section .full{margin-top:10px}
+
+/* Public evidence thumbnails on verified Recent Reports cards */
+.recent-evidence{margin:13px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.recent-evidence-title{font-size:10px;font-weight:800;color:var(--muted);margin-bottom:9px;letter-spacing:.3px}
+.recent-evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.recent-evidence-thumb{display:block;aspect-ratio:1/1;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#0b1420}
+.recent-evidence-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.recent-evidence-thumb:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(min-width:520px){.recent-evidence-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
