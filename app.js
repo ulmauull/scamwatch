@@ -216,9 +216,7 @@
       recentState.offset = 0;
       recentState.hasMore = true;
 
-      container.innerHTML = `
-        <div class="empty">Memuat laporan terbaru...</div>
-      `;
+      container.innerHTML = loading("Memuat laporan terbaru...");
     }
 
     if (!recentState.hasMore && !reset) return;
@@ -229,7 +227,7 @@
 
     if (moreButton) {
       moreButton.disabled = true;
-      moreButton.textContent = "Memuat...";
+      moreButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span> Memuat...`;
     }
 
     try {
@@ -592,9 +590,7 @@
   // =====================================
 
   async function loadLeaderboard() {
-    $("leaderboardResult").innerHTML = `
-      <div class="empty">Memuat peringkat...</div>
-    `;
+    $("leaderboardResult").innerHTML = loading("Memuat peringkat...");
 
     try {
       const data = await api("leaderboard", {
@@ -651,9 +647,7 @@
   // =====================================
 
   async function loadProfile() {
-    $("profileResult").innerHTML = `
-      <div class="empty">Memuat profil...</div>
-    `;
+    $("profileResult").innerHTML = loading("Memuat profil...");
 
     try {
       const data = await api("profile");
@@ -756,6 +750,9 @@
   // =====================================
 
   async function loadAdmin() {
+    $("adminSummary").innerHTML = loading("Memuat ringkasan Owner...");
+    $("adminQueue").innerHTML = loading("Memuat antrean moderasi...");
+
     try {
       const data = await api("admin_dashboard");
 
@@ -790,9 +787,7 @@
   }
 
   async function loadAdminQueue() {
-    $("adminQueue").innerHTML = `
-      <div class="empty">Memuat antrean...</div>
-    `;
+    $("adminQueue").innerHTML = loading("Memuat antrean...");
 
     try {
       if (adminTab === "reports") {
