@@ -50,6 +50,15 @@
     return String(value ?? "").trim().replace(/^@/, "").toLowerCase();
   }
 
+  function loading(text) {
+    return `
+      <div class="empty loading">
+        <div class="spinner" aria-hidden="true"></div>
+        ${esc(text)}
+      </div>
+    `;
+  }
+
   function validUsername(value) {
     return /^[a-z0-9_]{5,32}$/i.test(value);
   }
@@ -319,9 +328,10 @@
       );
     }
 
-    $("searchResult").innerHTML = `
-      <div class="empty">Sedang mencari...</div>
-    `;
+    const searchButton = event.submitter;
+
+    $("searchResult").innerHTML = loading("Sedang mencari...");
+    setBusy(searchButton, true, "Mencari...");
 
     try {
       const data = await api("search", {
@@ -431,6 +441,8 @@
       $("searchResult").innerHTML = `
         <div class="empty">${esc(e.message)}</div>
       `;
+    } finally {
+      setBusy(searchButton, false);
     }
   });
 
