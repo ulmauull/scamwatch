@@ -152,11 +152,30 @@
   function renderRecentReport(report) {
     const target = report.target || {};
     const name = target.current_username || "unknown";
-
     const description = String(report.description || "");
     const excerpt = description.length > 190
       ? `${description.slice(0, 190).trim()}…`
       : description;
+    const evidence = Array.isArray(report.evidence) ? report.evidence : [];
+    const evidenceMarkup = evidence.length
+      ? `
+        <div class="recent-evidence">
+          <div class="recent-evidence-title">Bukti pendukung (${evidence.length})</div>
+          <div class="recent-evidence-grid">
+            ${evidence.map((item, index) => item.signed_url ? `
+              <a class="recent-evidence-thumb"
+                href="${esc(item.signed_url)}" target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Buka bukti laporan ${index + 1}">
+                <img src="${esc(item.signed_url)}"
+                  alt="Bukti laporan ${index + 1}" loading="lazy"
+                  referrerpolicy="no-referrer">
+              </a>
+            ` : "").join("")}
+          </div>
+        </div>
+      `
+      : "";
 
     return `
       <article class="recent-report-card">
@@ -164,19 +183,13 @@
           <div class="recent-username">@${esc(name)}</div>
           <span class="status">VERIFIED</span>
         </div>
-
         <div class="recent-meta">
           <span>${esc(report.category || "Laporan komunitas")}</span>
           <span>${date(report.created_at)}</span>
         </div>
-
         <p class="recent-description">${esc(excerpt)}</p>
-
-        <button
-          class="recent-check-btn"
-          type="button"
-          data-recent-username="${esc(name)}"
-        >
+        ${evidenceMarkup}
+        <button class="recent-check-btn" type="button" data-recent-username="${esc(name)}">
           Lihat profil <span>→</span>
         </button>
       </article>
